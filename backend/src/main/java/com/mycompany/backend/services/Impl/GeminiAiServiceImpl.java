@@ -22,7 +22,7 @@ public class GeminiAiServiceImpl implements AiService {
 
     @Override
     public AiSuggestionResponse generateSuggestion(AiSuggestionRequest request) {
-        log.info("🤖 Appel Gemini AI pour: {}", request.getType());
+        log.info(" Appel Gemini AI pour: {}", request.getType());
 
         try {
             String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + apiKey;

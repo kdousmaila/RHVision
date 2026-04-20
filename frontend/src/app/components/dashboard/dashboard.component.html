@@ -47,12 +47,13 @@
         </a>
       </li>
       <!-- Lien "My requests" pour les employées -->
-      <li *ngIf="canViewConges">
-        <a routerLink="/conges/my-requests" routerLinkActive="active">
-          <i class="fas fa-user me-2"></i>
-          My requests
-        </a>
-      </li>
+        <!-- Lien "My requests" pour les employés seulement -->
+        <li *ngIf="canViewMyRequests">
+            <a routerLink="/conges/my-requests" routerLinkActive="active">
+                <i class="fas fa-list-alt me-2"></i>
+                My requests
+            </a>
+        </li>
 
       <li *ngIf="canSubmitConges">
         <a routerLink="/conges/submit" routerLinkActive="active">
@@ -68,13 +69,7 @@
         </a>
       </li>
 
-      <!-- Bouton Déconnexion -->
-      <li>
-        <a (click)="logout()" class="logout-link">
-          <i class="fas fa-sign-out-alt me-2"></i>
-          Logout
-        </a>
-      </li>
+
     </ul>
   </aside>
 

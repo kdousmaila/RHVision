@@ -1,164 +1,251 @@
 <div class="formations-container">
-  <!-- Statistics Overview Section -->
-  <section class="stats-section">
-    <app-statistics-card 
-      [stats]="stats">
-    </app-statistics-card>
-  </section>
-
-  <!-- Main Content Card -->
-  <div class="formations-card">
-    
-    <!-- Page Header -->
-    <header class="page-header">
-      <div class="header-content">
-        <div class="header-main">
-          <h1 class="page-title">Training Management</h1>
-        </div>
-        
-        <div class="header-actions">
-          <button class="btn-secondary btn-refresh" (click)="loadFormations()" [disabled]="loading">
-            <i class="fas fa-sync-alt" [class.fa-spin]="loading"></i>
-            <span>{{ loading ? 'Refreshing...' : 'Refresh' }}</span>
-          </button>
-          <button class="btn-primary btn-create" routerLink="/formations/new">
-            <i class="fas fa-plus-circle"></i>
-            <span>Create Training</span>
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <!-- Controls Section -->
-    <section class="controls-section">
-      <div class="controls-grid">
-        
-        <!-- Search and Filters Row -->
-        <div class="controls-row">
-          <!-- Search Box -->
-          <div class="search-control">
-            <div class="search-box">
-              <i class="fas fa-search search-icon"></i>
-              <input 
-                type="text" 
-                class="search-input" 
-                placeholder="Search trainings by title, description, or skills..." 
-                [(ngModel)]="searchTerm" 
-                (input)="searchFormations()"
-              >
-            </div>
-            <!-- <div class="search-hint">
-              <i class="fas fa-info-circle"></i>
-              <span>Press Enter to search</span>
-            </div> -->
-          </div>
-
-          <!-- Filters and Export -->
-          <div class="filters-export-control">
-            <div class="filters-export-grid">
-              
-              <!-- Status Filter -->
-              <div class="filter-group">
-                <select class="filter-select" [(ngModel)]="selectedStatus" (change)="applyFilters()">
-                  <option value="ALL">All Statuses</option>
-                  <option value="PLANIFIED">Planned</option>
-                  <option value="IN_PROGRESS">In Progress</option>
-                  <option value="COMPLETED">Completed</option>
-                  <option value="CANCELLED">Cancelled</option>
-                </select>
-              </div>
-
-              <!-- Category Filter -->
-              <div class="filter-group">
-                <select class="filter-select" [(ngModel)]="selectedCategory" (change)="applyFilters()">
-                  <option value="ALL">All Categories</option>
-                  <option value="TECHNICAL">Technical</option>
-                  <option value="SOFT_SKILLS">Soft Skills</option>
-                  <option value="MANAGEMENT">Management</option>
-                  <option value="COMPLIANCE">Compliance</option>
-                  <option value="LANGUAGE">Language</option>
-                </select>
-              </div>
-
-            </div>
-          </div>
-        </div>
-
-      </div>
+    <!-- Statistics Overview Section -->
+    <section class="stats-section">
+        <app-statistics-card
+                [stats]="stats">
+        </app-statistics-card>
     </section>
 
-    <!-- Results Summary -->
-    <!-- Results Summary -->
-<section class="results-summary" *ngIf="!loading && filteredFormations.length > 0">
-  <div class="summary-content">
-    <div class="summary-text">
-      <h3>Training Programs</h3>
-      <p>Showing {{ filteredFormations.length }} of {{ totalCount }} training{{ totalCount !== 1 ? 's' : '' }}</p>
+    <!-- Messages d'alerte -->
+    <div *ngIf="successMessage" class="alert alert-success">
+        <div class="alert-content">
+      <span class="alert-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>
+        </svg>
+      </span>
+            {{ successMessage }}
+        </div>
     </div>
-    <div class="summary-actions">
-      <div class="sort-control">
-        <label>Sort by:</label>
-        <select class="sort-select" [(ngModel)]="selectedSort" (change)="onSortChange()">
-          <option *ngFor="let option of sortOptions" [value]="option.value">
-            {{ option.label }}
-          </option>
-        </select>
-      </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">
+        <div class="alert-content">
+      <span class="alert-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x" viewBox="0 0 16 16">
+          <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708"/>
+        </svg>
+      </span>
+            {{ errorMessage }}
+        </div>
     </div>
-  </div>
-</section>
 
-    <!-- Loading State -->
-    <section *ngIf="loading" class="loading-section">
-      <div class="loading-content">
-        <div class="loading-spinner-large"></div>
-        <h3>Loading Training Programs</h3>
-        <p>Please wait while we fetch your training data...</p>
-      </div>
-    </section>
+    <!-- Main Content Card -->
+    <div class="formations-card">
 
-    <!-- Empty State -->
-    <section *ngIf="!loading && filteredFormations.length === 0" class="empty-section">
-      <div class="empty-content">
-        <div class="empty-illustration">
-          <i class="fas fa-chalkboard-teacher"></i>
-        </div>
-        <h3>No Training Programs Found</h3>
-        <p>Start building your organization's learning ecosystem by creating your first training program.</p>
-      </div>
-    </section>
+        <!-- Page Header -->
+        <header class="page-header">
+            <div class="header-content">
+                <div class="header-main">
+                    <h1 class="page-title">Training Management</h1>
+                    <p class="page-subtitle">Manage and organize your training programs</p>
+                </div>
 
-    <!-- Trainings Grid -->
-    <section *ngIf="!loading && filteredFormations.length > 0" class="trainings-section">
-      <div class="trainings-grid">
-        <app-formation-card 
-          *ngFor="let training of filteredFormations"
-          [training]="training"
-          (startFormation)="handleStartFormation($event)"
-          (completeFormation)="handleCompleteFormation($event)"
-          (cancelFormation)="handleCancelFormation($event)"
-          (deleteFormation)="handleDeleteFormation($event)">
-        </app-formation-card>
-      </div>
-    </section>
+                <div class="header-actions">
+                    <button class="btn-secondary btn-refresh" (click)="loadFormations()" [disabled]="loading">
+                        <i class="fas fa-sync-alt" [class.fa-spin]="loading"></i>
+                        <span>{{ loading ? 'Refreshing...' : 'Refresh' }}</span>
+                    </button>
+                    <button class="btn-primary btn-create" routerLink="/formations/new">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Create Training</span>
+                    </button>
+                </div>
+            </div>
+        </header>
 
-    <!-- Pagination (Optional) -->
-    <footer *ngIf="!loading && filteredFormations.length > 0" class="pagination-section">
-      <div class="pagination-content">
-        <div class="pagination-info">
-          Showing {{ filteredFormations.length }} of {{ totalCount }} items
-        </div>
-        <div class="pagination-controls">
-          <button class="btn-pagination" disabled>
-            <i class="fas fa-chevron-left"></i>
-          </button>
-          <span class="pagination-page">Page 1</span>
-          <button class="btn-pagination">
-            <i class="fas fa-chevron-right"></i>
-          </button>
-        </div>
-      </div>
-    </footer>
+        <!-- Controls Section -->
+        <section class="controls-section">
+            <div class="controls-grid">
+                <!-- Search and Filters Row -->
+                <div class="controls-row">
+                    <!-- Search Box -->
+                    <div class="search-control">
+                        <div class="search-box">
+                            <i class="fas fa-search search-icon"></i>
+                            <input
+                                    type="text"
+                                    class="search-input"
+                                    placeholder="Search trainings by title, description, or skills..."
+                                    [(ngModel)]="searchTerm"
+                                    (input)="applyFilters()"
+                            >
+                            <button *ngIf="searchTerm" class="clear-search-btn" (click)="searchTerm = ''; applyFilters()">
+                                ✕
+                            </button>
+                        </div>
+                        <div *ngIf="searchTerm" class="search-results-info">
+                            Found {{ filteredFormations.length }} training(s)
+                            <button class="clear-all-btn" (click)="resetFilters()">Clear all</button>
+                        </div>
+                    </div>
 
-  </div>
+                    <!-- Filters and Export -->
+                    <div class="filters-export-control">
+                        <div class="filters-export-grid">
+                            <!-- Status Filter -->
+                            <div class="filter-group">
+                                <select class="filter-select" [(ngModel)]="selectedStatus" (change)="applyFilters()">
+                                    <option value="ALL">All Statuses</option>
+                                    <option value="PLANIFIED">Planned</option>
+                                    <option value="IN_PROGRESS">In Progress</option>
+                                    <option value="COMPLETED">Completed</option>
+                                    <option value="CANCELLED">Cancelled</option>
+                                </select>
+                            </div>
+
+                            <!-- Category Filter -->
+                            <div class="filter-group">
+                                <select class="filter-select" [(ngModel)]="selectedCategory" (change)="applyFilters()">
+                                    <option value="ALL">All Categories</option>
+                                    <option value="TECHNICAL">Technical</option>
+                                    <option value="SOFT_SKILLS">Soft Skills</option>
+                                    <option value="MANAGEMENT">Management</option>
+                                    <option value="COMPLIANCE">Compliance</option>
+                                    <option value="LANGUAGE">Language</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Summary -->
+        <section class="results-summary" *ngIf="!loading && filteredFormations.length > 0">
+            <div class="summary-content">
+                <div class="summary-text">
+                    <h3>Training Programs</h3>
+                    <p>Showing {{ getStartIndex() }}-{{ getEndIndex() }} of {{ filteredFormations.length }} training{{ filteredFormations.length !== 1 ? 's' : '' }}</p>
+                </div>
+                <div class="summary-actions">
+                    <div class="sort-control">
+                        <label>Sort by:</label>
+                        <select class="sort-select" [(ngModel)]="selectedSort" (change)="onSortChange()">
+                            <option *ngFor="let option of sortOptions" [value]="option.value">
+                                {{ option.label }}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading State -->
+        <section *ngIf="loading" class="loading-section">
+            <div class="loading-content">
+                <div class="loading-spinner-large"></div>
+                <h3>Loading Training Programs</h3>
+                <p>Please wait while we fetch your training data...</p>
+            </div>
+        </section>
+
+        <!-- Empty State -->
+        <section *ngIf="!loading && filteredFormations.length === 0" class="empty-section">
+            <div class="empty-content">
+                <div class="empty-illustration">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <h3>No Training Programs Found</h3>
+                <p *ngIf="searchTerm || selectedStatus !== 'ALL' || selectedCategory !== 'ALL'">
+                    Try adjusting your search or filters
+                </p>
+                <p *ngIf="!searchTerm && selectedStatus === 'ALL' && selectedCategory === 'ALL'">
+                    Start building your organization's learning ecosystem by creating your first training program.
+                </p>
+                <div class="empty-actions">
+                    <button *ngIf="searchTerm || selectedStatus !== 'ALL' || selectedCategory !== 'ALL'"
+                            class="btn-secondary"
+                            (click)="resetFilters()">
+                        Clear Filters
+                    </button>
+                    <button class="btn-primary" routerLink="/formations/new">
+                        <i class="fas fa-plus-circle"></i>
+                        Create First Training
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trainings Grid -->
+        <section *ngIf="!loading && paginatedFormations.length > 0" class="trainings-section">
+            <div class="trainings-grid">
+                <app-formation-card
+                        *ngFor="let training of paginatedFormations"
+                        [training]="training"
+                        (startFormation)="handleStartFormation($event)"
+                        (completeFormation)="handleCompleteFormation($event)"
+                        (cancelFormation)="handleCancelFormation($event)"
+                        (deleteFormation)="handleDeleteFormation($event)">
+                </app-formation-card>
+            </div>
+        </section>
+
+        <!-- Pagination -->
+        <footer *ngIf="!loading && filteredFormations.length > 0" class="pagination-section">
+            <div class="pagination-content">
+                <!-- Informations sur les résultats -->
+                <div class="pagination-info">
+                    Showing {{ getStartIndex() }}-{{ getEndIndex() }} of {{ filteredFormations.length }} training{{ filteredFormations.length !== 1 ? 's' : '' }}
+                </div>
+
+                <!-- Contrôles de pagination -->
+                <div class="pagination-controls">
+                    <!-- Bouton Précédent -->
+                    <button
+                            class="pagination-btn"
+                            (click)="previousPage()"
+                            [disabled]="currentPage === 1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+                        </svg>
+                        Previous
+                    </button>
+
+                    <!-- Numéros de page -->
+                    <div class="page-numbers">
+                        <button
+                                *ngFor="let page of getPageNumbers()"
+                                class="page-number"
+                                [class.active]="page === currentPage"
+                                (click)="goToPage(page)"
+                                [disabled]="page === '...'">
+                            {{ page }}
+                        </button>
+                    </div>
+
+                    <!-- Bouton Suivant -->
+                    <button
+                            class="pagination-btn"
+                            (click)="nextPage()"
+                            [disabled]="currentPage === totalPages">
+                        Next
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Sélecteur de taille de page -->
+                <div class="page-size-selector">
+                    <label for="pageSize">Show:</label>
+                    <select
+                            id="pageSize"
+                            [(ngModel)]="pageSize"
+                            (change)="onPageSizeChange()"
+                            class="page-size-select">
+                        <option value="6">6</option>
+                        <option value="12">12</option>
+                        <option value="24">24</option>
+                        <option value="48">48</option>
+                    </select>
+                    <span>per page</span>
+                </div>
+            </div>
+
+            <!-- Info sur la page actuelle -->
+            <div *ngIf="totalPages > 1" class="page-info">
+                Page {{ currentPage }} of {{ totalPages }}
+            </div>
+        </footer>
+    </div>
 </div>

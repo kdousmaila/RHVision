@@ -1,6 +1,7 @@
 package com.mycompany.backend.services;
 
 import com.mycompany.backend.entities.Conge;
+import com.mycompany.backend.entities.Formation;
 import com.mycompany.backend.entities.Notification;
 import java.util.List;
 
@@ -25,4 +26,4 @@ public interface NotificationService {
     void markAsRead(String notificationId);
 
     void markAllAsRead(String userId);
-}
+    void notifyEmployeesAboutNewFormation(Formation formation, String createdByUserId);}

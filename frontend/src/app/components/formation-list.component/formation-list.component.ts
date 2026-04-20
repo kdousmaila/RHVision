@@ -52,31 +52,158 @@ export class FormationListComponent implements OnInit {
     { value: 'COST_DESC', label: 'Highest Cost' },
     { value: 'COST_ASC', label: 'Lowest Cost' }
   ];
-
+// Ajoutez ces propriétés au début de la classe
+    errorMessage = '';
+    successMessage = '';
   constructor(private formationService: FormationService) {}
 
   ngOnInit(): void {
     this.loadFormations();
   }
 
-  loadFormations(): void {
-    this.loading = true;
-    this.formationService.getAllFormations().subscribe({
-      next: (formations) => {
-        this.formations = formations;
-        this.filteredFormations = formations;
-        this.updateStatistics();
-        this.applySorting();
-        this.loading = false;
-      },
-      error: (error) => {
-        console.error('Error loading formations:', error);
-        this.loading = false;
-        alert('Error loading formations. Please try again.');
-      }
-    });
-  }
+    loadFormations(): void {
+        this.loading = true;
+        this.formationService.getAllFormations().subscribe({
+            next: (formations) => {
+                this.formations = formations;
+                this.filteredFormations = formations;
 
+                // Mettre à jour les statistiques
+                this.updateStatistics();
+
+                // Appliquer le tri initial
+                this.applySorting();
+
+                // Mettre à jour la pagination
+                this.updatePagination();
+
+                this.loading = false;
+
+                // Log pour le débogage
+                console.log('Formations chargées:', this.formations.length);
+                console.log('Formations filtrées:', this.filteredFormations.length);
+                console.log('Pages totales:', this.totalPages);
+                console.log('Formations paginées:', this.paginatedFormations.length);
+            },
+            error: (error) => {
+                console.error('Error loading formations:', error);
+
+                // Gestion d'erreur améliorée
+                if (error.status === 401) {
+                    this.errorMessage = 'Session expirée. Veuillez vous reconnecter.';
+                } else if (error.status === 403) {
+                    this.errorMessage = 'Accès refusé. Permissions insuffisantes.';
+                } else if (error.status === 0) {
+                    this.errorMessage = 'Impossible de se connecter au serveur.';
+                } else if (error.status === 404) {
+                    this.errorMessage = 'Service de formations non disponible.';
+                } else {
+                    this.errorMessage = 'Erreur lors du chargement des formations. Veuillez réessayer.';
+                }
+
+                this.loading = false;
+
+                // Vous pouvez aussi afficher une alerte si nécessaire
+                if (!this.errorMessage.includes('Session expirée') && !this.errorMessage.includes('Accès refusé')) {
+                    alert('Error loading formations. Please try again.');
+                }
+            }
+        });
+    }    // Dans la classe FormationListComponent, ajoutez ces propriétés :
+
+// Pagination properties
+    currentPage: number = 1;
+    pageSize: number = 6; // 6 cartes par page (adapté à la vue grid)
+    totalPages: number = 1;
+    paginatedFormations: Formation[] = [];
+// PAGINATION METHODS
+    updatePagination(): void {
+        this.totalPages = Math.ceil(this.filteredFormations.length / this.pageSize);
+
+        // Ensure current page is within valid range
+        if (this.currentPage > this.totalPages) {
+            this.currentPage = this.totalPages || 1;
+        }
+
+        const startIndex = (this.currentPage - 1) * this.pageSize;
+        const endIndex = startIndex + this.pageSize;
+        this.paginatedFormations = this.filteredFormations.slice(startIndex, endIndex);
+    }
+
+    nextPage(): void {
+        if (this.currentPage < this.totalPages) {
+            this.currentPage++;
+            this.updatePagination();
+        }
+    }
+
+    previousPage(): void {
+        if (this.currentPage > 1) {
+            this.currentPage--;
+            this.updatePagination();
+        }
+    }
+
+    goToPage(page: number | string): void {
+        if (typeof page === 'number' && page >= 1 && page <= this.totalPages) {
+            this.currentPage = page;
+            this.updatePagination();
+        }
+    }
+
+    onPageSizeChange(): void {
+        this.currentPage = 1;
+        this.updatePagination();
+    }
+
+    getStartIndex(): number {
+        return (this.currentPage - 1) * this.pageSize + 1;
+    }
+
+    getEndIndex(): number {
+        const end = this.currentPage * this.pageSize;
+        return end > this.filteredFormations.length ? this.filteredFormations.length : end;
+    }
+
+    getPageNumbers(): (number | string)[] {
+        const pages: (number | string)[] = [];
+        const maxVisiblePages = 5;
+
+        if (this.totalPages <= maxVisiblePages) {
+            // Show all pages if total pages is small
+            for (let i = 1; i <= this.totalPages; i++) {
+                pages.push(i);
+            }
+        } else {
+            // Show first page, last page, and pages around current page
+            if (this.currentPage <= 3) {
+                // Near the beginning
+                for (let i = 1; i <= 4; i++) {
+                    pages.push(i);
+                }
+                pages.push('...');
+                pages.push(this.totalPages);
+            } else if (this.currentPage >= this.totalPages - 2) {
+                // Near the end
+                pages.push(1);
+                pages.push('...');
+                for (let i = this.totalPages - 3; i <= this.totalPages; i++) {
+                    pages.push(i);
+                }
+            } else {
+                // In the middle
+                pages.push(1);
+                pages.push('...');
+                for (let i = this.currentPage - 1; i <= this.currentPage + 1; i++) {
+                    pages.push(i);
+                }
+                pages.push('...');
+                pages.push(this.totalPages);
+            }
+        }
+
+        return pages;
+    }
   updateStatistics(): void {
     this.totalCount = this.formations.length;
     this.plannedCount = this.formations.filter(f => f.status === 'PLANIFIED').length;
@@ -139,36 +266,39 @@ export class FormationListComponent implements OnInit {
   }
 
   // Méthode d'application des filtres
-  applyFilters(): void {
-    let filtered = [...this.formations];
+    applyFilters(): void {
+        let filtered = [...this.formations];
 
-    // Appliquer le filtre de statut
-    if (this.selectedStatus !== 'ALL') {
-      filtered = filtered.filter(f => f.status === this.selectedStatus);
+        // Appliquer le filtre de statut
+        if (this.selectedStatus !== 'ALL') {
+            filtered = filtered.filter(f => f.status === this.selectedStatus);
+        }
+
+        // Appliquer le filtre de catégorie
+        if (this.selectedCategory !== 'ALL') {
+            filtered = filtered.filter(f => f.category === this.selectedCategory);
+        }
+
+        // Appliquer la recherche si elle existe
+        if (this.searchTerm.trim()) {
+            const searchLower = this.searchTerm.toLowerCase();
+            filtered = filtered.filter(f =>
+                f.title.toLowerCase().includes(searchLower) ||
+                f.description.toLowerCase().includes(searchLower) ||
+                (f.skills && f.skills.toLowerCase().includes(searchLower)) ||
+                f.formateur.toLowerCase().includes(searchLower) ||
+                f.location.toLowerCase().includes(searchLower)
+            );
+        }
+
+        this.filteredFormations = filtered;
+        this.applySorting();
+        this.updateStatistics();
+
+        // Réinitialiser à la première page lors du filtrage
+        this.currentPage = 1;
+        this.updatePagination();
     }
-
-    // Appliquer le filtre de catégorie
-    if (this.selectedCategory !== 'ALL') {
-      filtered = filtered.filter(f => f.category === this.selectedCategory);
-    }
-
-    // Appliquer la recherche si elle existe
-    if (this.searchTerm.trim()) {
-      const searchLower = this.searchTerm.toLowerCase();
-      filtered = filtered.filter(f =>
-        f.title.toLowerCase().includes(searchLower) ||
-        f.description.toLowerCase().includes(searchLower) ||
-        (f.skills && f.skills.toLowerCase().includes(searchLower)) ||
-        f.formateur.toLowerCase().includes(searchLower) ||
-        f.location.toLowerCase().includes(searchLower)
-      );
-    }
-
-    this.filteredFormations = filtered;
-    this.applySorting();
-    this.updateStatistics();
-  }
-
   // Méthode de tri
   applySorting(): void {
     const formationsToSort = [...this.filteredFormations];
@@ -331,14 +461,18 @@ export class FormationListComponent implements OnInit {
     return skills.split(',').map(skill => skill.trim()).filter(skill => skill.length > 0);
   }
 
-  // Méthode pour réinitialiser les filtres
-  resetFilters(): void {
-    this.searchTerm = '';
-    this.selectedStatus = 'ALL';
-    this.selectedCategory = 'ALL';
-    this.selectedSort = 'RECENT';
-    this.filteredFormations = this.formations;
-    this.applySorting();
-    this.updateStatistics();
-  }
+// Méthode pour effacer la recherche
+    clearSearch(): void {
+        this.searchTerm = '';
+        this.applyFilters();
+    }
+
+// Modifiez la méthode resetFilters() :
+    resetFilters(): void {
+        this.searchTerm = '';
+        this.selectedStatus = 'ALL';
+        this.selectedCategory = 'ALL';
+        this.selectedSort = 'RECENT';
+        this.applyFilters();
+    }
 }

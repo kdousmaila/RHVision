@@ -23,4 +23,9 @@ public interface FormationService {
     List<FormationResponseDTO> searchFormations(String keyword);
     List<FormationResponseDTO> getUpcomingFormations();
     long getFormationCount();
+    boolean isEmployeeEnrolled(String formationId, String employeeId);
+
+    int getAvailableSeats(String formationId);
+
+    List<FormationResponseDTO> getFormationsByFormateur(String formateurName);
 }

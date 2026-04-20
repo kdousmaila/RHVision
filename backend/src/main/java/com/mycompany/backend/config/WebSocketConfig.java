@@ -1,3 +1,4 @@
+// WebSocketConfig.java
 package com.mycompany.backend.config;
 
 import org.springframework.context.annotation.Configuration;
@@ -12,19 +13,20 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
-        // Enable a simple memory-based message broker to send messages to clients
-        // Prefix for messages FROM server TO client
-        config.enableSimpleBroker("/topic", "/queue");
+        // Enable a simple memory-based message broker
+        config.enableSimpleBroker("/topic", "/queue", "/user");
 
-        // Prefix for messages FROM client TO server
+        // Prefix for messages from client to server
         config.setApplicationDestinationPrefixes("/app");
+
+        // Prefix for user-specific messages
+        config.setUserDestinationPrefix("/user");
     }
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        // Register the WebSocket endpoint that clients will connect to
         registry.addEndpoint("/ws-endpoint")
-                .setAllowedOriginPatterns("*") // Allow all origins (adjust for production)
-                .withSockJS(); // Enable SockJS fallback for browsers that don't support WebSocket
+                .setAllowedOriginPatterns("http://localhost:4200")
+                .withSockJS();
     }
 }

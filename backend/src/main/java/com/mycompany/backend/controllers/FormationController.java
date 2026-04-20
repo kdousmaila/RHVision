@@ -29,14 +29,14 @@ public class FormationController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('HR') or hasRole('HRMANAGER')")
+    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('HR') or hasRole('HRMANAGER')") // ✅ AJOUTÉ EMPLOYEE
     public ResponseEntity<FormationResponseDTO> getFormationById(@PathVariable String id) {
         FormationResponseDTO formation = formationService.getFormationById(id);
         return ResponseEntity.ok(formation);
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('HR') or hasRole('HRMANAGER')")
+    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('HR') or hasRole('HRMANAGER')") // ✅ AJOUTÉ EMPLOYEE
     public ResponseEntity<List<FormationResponseDTO>> getAllFormations() {
         List<FormationResponseDTO> formations = formationService.getAllFormations();
         return ResponseEntity.ok(formations);
@@ -52,7 +52,7 @@ public class FormationController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('HRMANAGER')") // SEUL LE HR MANAGER PEUT SUPPRIMER
+    @PreAuthorize("hasRole('HRMANAGER')")
     public ResponseEntity<Void> deleteFormation(@PathVariable String id) {
         formationService.deleteFormation(id);
         return ResponseEntity.ok().build();
@@ -114,7 +114,7 @@ public class FormationController {
     }
 
     @GetMapping("/category/{category}")
-    @PreAuthorize("hasRole('RH') or hasRole('HRMANAGER')")
+    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('HR') or hasRole('HRMANAGER')") // ✅ AJOUTÉ EMPLOYEE
     public ResponseEntity<List<FormationResponseDTO>> getFormationsByCategory(
             @PathVariable String category) {
         List<FormationResponseDTO> formations = formationService.getFormationsByCategory(category);
@@ -122,7 +122,7 @@ public class FormationController {
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasRole('RH') or hasRole('HRMANAGER')")
+    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('HR') or hasRole('HRMANAGER')") // ✅ AJOUTÉ EMPLOYEE
     public ResponseEntity<List<FormationResponseDTO>> searchFormations(
             @RequestParam String keyword) {
         List<FormationResponseDTO> formations = formationService.searchFormations(keyword);
@@ -130,16 +130,24 @@ public class FormationController {
     }
 
     @GetMapping("/upcoming")
-    @PreAuthorize("hasRole('RH') or hasRole('HRMANAGER')")
+    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('HR') or hasRole('HRMANAGER')") // ✅ AJOUTÉ EMPLOYEE
     public ResponseEntity<List<FormationResponseDTO>> getUpcomingFormations() {
         List<FormationResponseDTO> formations = formationService.getUpcomingFormations();
         return ResponseEntity.ok(formations);
     }
 
     @GetMapping("/stats/count")
-    @PreAuthorize("hasRole('RH') or hasRole('HRMANAGER')")
+    @PreAuthorize("hasRole('HR') or hasRole('HRMANAGER')")
     public ResponseEntity<Long> getFormationCount() {
         long count = formationService.getFormationCount();
         return ResponseEntity.ok(count);
+    }
+
+    // ✅ AJOUTER CETTE MÉTHODE POUR LES EMPLOYÉS SEULEMENT
+    @GetMapping("/employee")
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    public ResponseEntity<List<FormationResponseDTO>> getFormationsForEmployee() {
+        List<FormationResponseDTO> formations = formationService.getAllFormations();
+        return ResponseEntity.ok(formations);
     }
 }
